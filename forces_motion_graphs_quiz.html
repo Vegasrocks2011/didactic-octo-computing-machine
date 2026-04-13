@@ -1,0 +1,401 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.wrap{padding:1.5rem 0;max-width:720px;}
+.prog-bar{height:6px;background:var(--color-border-tertiary);border-radius:3px;margin-bottom:1.5rem;}
+.prog-fill{height:100%;background:#185FA5;border-radius:3px;transition:width 0.3s;}
+.q-meta{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);color:var(--color-text-secondary);}
+.badge-blue{background:#E6F1FB;border-color:#185FA5;color:#0C447C;}
+.badge-purple{background:#EEEDFE;border-color:#534AB7;color:#3C3489;}
+.q-text{font-size:15px;font-weight:500;color:var(--color-text-primary);line-height:1.55;margin-bottom:1rem;}
+.mc-opt{display:block;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px;cursor:pointer;transition:background 0.15s;}
+.mc-opt:hover:not(:disabled){background:var(--color-background-secondary);}
+.mc-opt.correct{background:#EAF3DE;border-color:#639922;color:#27500A;}
+.mc-opt.wrong{background:#FCEBEB;border-color:#A32D2D;color:#501313;}
+.mc-opt.show-correct{background:#EAF3DE;border-color:#639922;color:#27500A;}
+textarea{width:100%;min-height:75px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:14px;font-family:var(--font-sans);color:var(--color-text-primary);background:var(--color-background-primary);resize:vertical;}
+textarea:focus{outline:none;border-color:#185FA5;}
+input[type=number]{padding:10px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;font-family:var(--font-sans);color:var(--color-text-primary);background:var(--color-background-primary);width:180px;}
+input[type=number]:focus{outline:none;border-color:#185FA5;}
+.formula-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;font-family:var(--font-mono);}
+.hint{font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;line-height:1.5;}
+.fb{margin-top:12px;padding:12px 14px;border-radius:var(--border-radius-md);font-size:13px;line-height:1.65;}
+.fb.ok{background:#EAF3DE;border:0.5px solid #639922;color:#27500A;}
+.fb.partial{background:#FAEEDA;border:0.5px solid #854F0B;color:#412402;}
+.fb.no{background:#FCEBEB;border:0.5px solid #A32D2D;color:#501313;}
+.btn{padding:9px 18px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px;cursor:pointer;margin-right:6px;margin-top:10px;}
+.btn:hover{background:var(--color-background-secondary);}
+.btn-p{background:#185FA5;color:#fff;border-color:#0C447C;}
+.btn-p:hover{background:#0C447C;}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1.25rem 0;}
+.nav-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.score-card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;}
+.grade{font-size:52px;font-weight:500;text-align:center;margin:0.5rem 0;}
+.t-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;}
+.t-row:last-child{border-bottom:none;}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
+.dg{background:#639922;}.da{background:#BA7517;}.dr{background:#E24B4A;}
+svg.graph{width:100%;max-width:380px;display:block;margin:0 auto 12px;}
+.kw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:1rem;}
+.kw-card{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;}
+.kw-term{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;}
+.kw-def{font-size:12px;color:var(--color-text-secondary);line-height:1.5;}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin-bottom:8px;}
+</style>
+
+<div class="wrap">
+<div id="qarea"></div>
+</div>
+
+<script>
+const KW=[
+  {term:"Scalar",def:"A quantity with magnitude (size) only. E.g. speed, distance, time, mass."},
+  {term:"Vector",def:"A quantity with both magnitude AND direction. E.g. velocity, displacement, acceleration, force."},
+  {term:"Distance",def:"How far an object has travelled in total (scalar). Measured in metres (m)."},
+  {term:"Displacement",def:"The straight-line distance from start to finish, including direction (vector). Measured in metres (m)."},
+  {term:"Speed",def:"Distance travelled per unit time (scalar). Speed = distance ÷ time."},
+  {term:"Velocity",def:"Rate of change of displacement — speed in a given direction (vector). Velocity = displacement ÷ time."},
+  {term:"Acceleration",def:"Rate of change of velocity (vector). a = Δv ÷ t. Units: m/s²."},
+  {term:"Deceleration",def:"Negative acceleration — the object is slowing down. Acceleration acts opposite to direction of motion."},
+  {term:"Stationary",def:"The object is not moving. On a distance-time graph: horizontal line. On a velocity-time graph: line on the x-axis (v = 0)."},
+  {term:"Constant speed",def:"Speed does not change. On a distance-time graph: straight diagonal line. On a velocity-time graph: horizontal line above zero."},
+];
+
+const Qs=[
+  {id:1,type:"kw",topic:"Key terms",text:"Match the key words — study the definitions above, then answer: which term describes a quantity that has BOTH magnitude and direction?",
+   opts:["Scalar","Vector","Speed","Distance"],ans:1,
+   exp:"A vector has both magnitude and direction. Examples: velocity, displacement, force, acceleration. A scalar has magnitude only."},
+  {id:2,type:"kw",topic:"Key terms",text:"An athlete runs 400 m around a circular track and finishes where they started. Their distance is 400 m. What is their displacement?",
+   opts:["400 m","200 m","0 m","800 m"],ans:2,
+   exp:"Displacement is the straight-line distance from start to finish including direction. If they return to the start, net displacement = 0 m. Distance ≠ displacement for curved or return paths."},
+  {id:3,type:"kw",topic:"Key terms",text:"A car travels at 30 m/s north. A lorry travels at 30 m/s south. Which statement is correct?",
+   opts:["Same speed and same velocity","Same speed but different velocity","Different speed and different velocity","Same velocity but different speed"],ans:1,
+   exp:"Speed is scalar — both are 30 m/s so speed is the same. Velocity is vector (includes direction) — north ≠ south so velocities are different."},
+  {id:4,type:"kw",topic:"Key terms",text:"A cyclist slows from 12 m/s to 4 m/s. Which word describes this change of motion?",
+   opts:["Acceleration","Constant velocity","Deceleration","Stationary"],ans:2,
+   exp:"Deceleration means slowing down — velocity is decreasing. It is a form of acceleration but in the opposite direction to motion."},
+  {id:5,type:"kw",topic:"Key terms",text:"On a distance-time graph, what does a HORIZONTAL line represent?",
+   opts:["Constant speed","Acceleration","The object is stationary","Deceleration"],ans:2,
+   exp:"A horizontal line on a distance-time graph means distance is not changing over time — the object is stationary (not moving)."},
+  {id:6,type:"dt",topic:"Distance-time graphs",
+   text:"On a distance-time graph, what does the GRADIENT (slope) of the line represent?",
+   opts:["Acceleration","Speed","Displacement","Distance"],ans:1,
+   exp:"Gradient = Δdistance ÷ Δtime = speed. A steeper gradient = greater speed. A negative gradient means moving back towards the start."},
+  {id:7,type:"dt",topic:"Distance-time graphs",
+   text:"A distance-time graph has a CURVED line that gets steeper over time. What does this tell you about the object's motion?",
+   opts:["Constant speed","Stationary","Decelerating","Accelerating"],ans:3,
+   exp:"A curve getting steeper means gradient is increasing → speed is increasing → the object is accelerating. A curve flattening out means decelerating."},
+  {id:8,type:"dt",topic:"Distance-time graphs",
+   svgid:"dtgraph",
+   text:"Look at the distance-time graph. Which section shows the object moving at the GREATEST speed?",
+   opts:["Section A","Section B","Section C","Section D"],ans:0,
+   exp:"Greatest speed = steepest gradient. Section A has the steepest slope, so the object is moving fastest here. Section C is horizontal (stationary). Section D slopes back — the object returns."},
+  {id:9,type:"dt",topic:"Distance-time graphs",
+   text:"On a distance-time graph, a line slopes DOWNWARD (back towards zero). What does this mean?",
+   opts:["The object has stopped","The object is accelerating","The object is moving back towards the starting point","The object is moving at constant speed"],ans:2,
+   exp:"A downward slope means distance from start is decreasing — the object is returning towards its starting point. This is still movement; it's only stationary when the line is horizontal."},
+  {id:10,type:"calc",topic:"Distance-time graphs",
+   text:"From a distance-time graph, an object travels 150 m in 30 s. Calculate the speed.",
+   formula:"speed = distance ÷ time",hint:"Read off distance and time values, then divide.",
+   ans:5,tol:0.1,unit:"m/s",
+   ms:"speed = 150 ÷ 30 = 5 m/s"},
+  {id:11,type:"vt",topic:"Velocity-time graphs",
+   text:"On a velocity-time graph, what does the GRADIENT represent?",
+   opts:["Speed","Distance","Acceleration","Displacement"],ans:2,
+   exp:"Gradient = Δvelocity ÷ Δtime = acceleration. Positive gradient = acceleration. Negative gradient = deceleration. Zero gradient (horizontal) = constant velocity."},
+  {id:12,type:"vt",topic:"Velocity-time graphs",
+   text:"What does the AREA under a velocity-time graph represent?",
+   opts:["Speed","Acceleration","Time","Distance (displacement)"],ans:3,
+   exp:"Area under a v-t graph = velocity × time = distance (or displacement). For a rectangle: base × height. For a triangle: ½ × base × height. This is one of the most important graph skills."},
+  {id:13,type:"vt",topic:"Velocity-time graphs",
+   svgid:"vtgraph",
+   text:"Look at the velocity-time graph. Which section shows DECELERATION?",
+   opts:["Section A (rising line)","Section B (horizontal line)","Section C (falling line)","Section D (line at zero)"],ans:2,
+   exp:"Deceleration = negative gradient (velocity decreasing). Section C slopes downward → velocity is falling → the object is decelerating. Section D is stationary (v = 0 throughout)."},
+  {id:14,type:"vt",topic:"Velocity-time graphs",
+   text:"A velocity-time graph shows a horizontal line at v = 15 m/s for 10 seconds. What is the distance travelled?",
+   formula:"distance = area under graph = v × t",hint:"Area of a rectangle = base × height.",
+   type2:"calc",ans:150,tol:1,unit:"m",
+   ms:"distance = 15 × 10 = 150 m"},
+  {id:15,type:"vt",topic:"Velocity-time graphs",
+   text:"A velocity-time graph shows a straight line from 0 m/s to 20 m/s over 5 seconds. Calculate the acceleration.",
+   formula:"a = Δv ÷ t",hint:"Change in velocity = final − initial.",
+   type2:"calc",ans:4,tol:0.1,unit:"m/s²",
+   ms:"a = (20 − 0) ÷ 5 = 4 m/s²"},
+  {id:16,type:"vt",topic:"Velocity-time graphs",
+   text:"A v-t graph shows a triangle: starting at 0 m/s, rising to 12 m/s at t = 6 s, then falling back to 0 m/s at t = 10 s. Calculate the total distance travelled.",
+   formula:"Area = ½ × base × height (triangle)",hint:"Split into two triangles or use ½bh for the whole shape.",
+   type2:"calc",ans:60,tol:2,unit:"m",
+   ms:"Area of first triangle = ½ × 6 × 12 = 36 m. Area of second triangle = ½ × 4 × 12 = 24 m. Total = 60 m"},
+  {id:17,type:"written",topic:"Distance-time graphs",
+   text:"Describe the motion of an object whose distance-time graph shows: a steep straight line, then a horizontal section, then a less steep straight line.",
+   hint:"Describe each section using key words: speed, stationary, constant.",
+   keyPoints:["steep line = moving at high constant speed","horizontal = stationary (not moving)","less steep line = moving at lower constant speed"],
+   ms:"First section: moving at constant (high) speed (1). Middle section: stationary/not moving (1). Final section: moving at lower constant speed (1)."},
+  {id:18,type:"written",topic:"Velocity-time graphs",
+   text:"Explain the difference between a distance-time graph and a velocity-time graph. Include what the gradient represents for each.",
+   hint:"Think about what each axis shows and what gradient = Δy/Δx gives you.",
+   keyPoints:["distance-time: gradient = speed","velocity-time: gradient = acceleration","area under v-t graph = distance/displacement"],
+   ms:"d-t graph: gradient = speed (1). v-t graph: gradient = acceleration (1). Area under v-t graph = distance/displacement (1)."},
+];
+
+let cur=0,scores={},answered={},selMC={},showKW=false;
+
+function totalM(){return Qs.reduce((s,q)=>{
+  if(q.type==="mc"||q.type==="kw"||q.type==="dt"||q.type==="vt") return s+1;
+  if(q.type2==="calc") return s+2;
+  if(q.type==="calc") return s+2;
+  return s+3;
+},0);}
+
+function earnedM(){return Object.values(scores).reduce((s,v)=>s+v,0);}
+
+function getMarks(q){
+  if(q.type==="written") return 3;
+  if(q.type2==="calc"||q.type==="calc") return 2;
+  return 1;
+}
+
+function grade(pct){
+  if(pct>=90)return{g:"9",c:"#0F6E56"};
+  if(pct>=80)return{g:"8",c:"#1D9E75"};
+  if(pct>=70)return{g:"7",c:"#3B6D11"};
+  if(pct>=60)return{g:"6",c:"#639922"};
+  if(pct>=50)return{g:"5",c:"#BA7517"};
+  if(pct>=40)return{g:"4",c:"#854F0B"};
+  if(pct>=30)return{g:"3",c:"#993C1D"};
+  if(pct>=20)return{g:"2",c:"#D85A30"};
+  return{g:"1",c:"#A32D2D"};
+}
+
+function dtSVG(){
+  return `<svg class="graph" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="300" height="200" fill="none"/>
+    <line x1="40" y1="10" x2="40" y2="165" stroke="var(--color-text-secondary)" stroke-width="1.5"/>
+    <line x1="40" y1="165" x2="285" y2="165" stroke="var(--color-text-secondary)" stroke-width="1.5"/>
+    <text x="20" y="170" font-size="11" fill="var(--color-text-secondary)">0</text>
+    <text x="140" y="185" font-size="11" fill="var(--color-text-secondary)" text-anchor="middle">Time (s)</text>
+    <text x="12" y="95" font-size="11" fill="var(--color-text-secondary)" text-anchor="middle" transform="rotate(-90,12,95)">Distance (m)</text>
+    <polyline points="40,165 100,90" stroke="#185FA5" stroke-width="2.5" fill="none"/>
+    <polyline points="100,90 150,60" stroke="#185FA5" stroke-width="2.5" fill="none"/>
+    <polyline points="150,60 200,60" stroke="#185FA5" stroke-width="2.5" fill="none"/>
+    <polyline points="200,60 270,120" stroke="#185FA5" stroke-width="2.5" fill="none"/>
+    <text x="65" y="145" font-size="11" fill="#185FA5" font-weight="500">A</text>
+    <text x="120" y="68" font-size="11" fill="#185FA5" font-weight="500">B</text>
+    <text x="168" y="55" font-size="11" fill="#185FA5" font-weight="500">C</text>
+    <text x="238" y="105" font-size="11" fill="#185FA5" font-weight="500">D</text>
+  </svg>`;
+}
+
+function vtSVG(){
+  return `<svg class="graph" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="300" height="200" fill="none"/>
+    <line x1="40" y1="10" x2="40" y2="165" stroke="var(--color-text-secondary)" stroke-width="1.5"/>
+    <line x1="40" y1="165" x2="285" y2="165" stroke="var(--color-text-secondary)" stroke-width="1.5"/>
+    <text x="20" y="170" font-size="11" fill="var(--color-text-secondary)">0</text>
+    <text x="140" y="185" font-size="11" fill="var(--color-text-secondary)" text-anchor="middle">Time (s)</text>
+    <text x="12" y="95" font-size="11" fill="var(--color-text-secondary)" text-anchor="middle" transform="rotate(-90,12,95)">Velocity (m/s)</text>
+    <polyline points="40,165 90,90" stroke="#534AB7" stroke-width="2.5" fill="none"/>
+    <polyline points="90,90 160,90" stroke="#534AB7" stroke-width="2.5" fill="none"/>
+    <polyline points="160,90 220,145" stroke="#534AB7" stroke-width="2.5" fill="none"/>
+    <polyline points="220,145 280,165" stroke="#534AB7" stroke-width="2.5" fill="none"/>
+    <text x="58" y="140" font-size="11" fill="#534AB7" font-weight="500">A</text>
+    <text x="118" y="85" font-size="11" fill="#534AB7" font-weight="500">B</text>
+    <text x="185" y="110" font-size="11" fill="#534AB7" font-weight="500">C</text>
+    <text x="248" y="162" font-size="11" fill="#534AB7" font-weight="500">D</text>
+  </svg>`;
+}
+
+function render(){
+  const el=document.getElementById("qarea");
+  if(cur>=Qs.length){renderResults(el);return;}
+  const q=Qs[cur];
+  const pct=Math.round((cur/Qs.length)*100);
+  const marks=getMarks(q);
+  const typeLabel=q.type==="kw"?"Key terms":q.type==="dt"?"Distance-time graph":q.type==="vt"?"Velocity-time graph":q.type==="written"?"Written explanation":"Calculation";
+  const badgeCls=q.type==="kw"||q.type==="written"?"badge-purple":"badge-blue";
+
+  let html=`
+    <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+    <div class="q-meta">
+      <span style="font-size:13px;color:var(--color-text-secondary);">Q${cur+1} of ${Qs.length}</span>
+      <span class="${badgeCls} badge">${typeLabel}</span>
+      <span class="badge">${marks} mark${marks>1?"s":""}</span>
+      <span class="badge">${q.topic}</span>
+    </div>
+  `;
+
+  if(!showKW){
+    html+=`<button class="btn" style="margin-bottom:12px;font-size:12px;" onclick="toggleKW()">📖 Show key word glossary</button>`;
+  } else {
+    html+=`<button class="btn" style="margin-bottom:12px;font-size:12px;" onclick="toggleKW()">✕ Hide glossary</button>
+    <div class="kw-grid">`;
+    html+=KW.map(k=>`<div class="kw-card"><div class="kw-term">${k.term}</div><div class="kw-def">${k.def}</div></div>`).join("");
+    html+=`</div>`;
+  }
+
+  html+=`<div class="q-text">${q.text}</div>`;
+
+  if(q.svgid==="dtgraph") html+=dtSVG();
+  if(q.svgid==="vtgraph") html+=vtSVG();
+
+  const isCalc = q.type==="calc" || q.type2==="calc";
+  const isMC = ["kw","dt","vt"].includes(q.type) && !isCalc;
+  const isWritten = q.type==="written";
+
+  if(isMC){
+    html+=q.opts.map((o,i)=>{
+      let cls="mc-opt";
+      if(answered[q.id]!==undefined){
+        if(i===q.ans) cls+=" show-correct";
+        else if(i===selMC[q.id]&&i!==q.ans) cls+=" wrong";
+      }
+      return `<button class="${cls}" onclick="doMC(${i})" ${answered[q.id]!==undefined?"disabled":""}>${o}</button>`;
+    }).join("");
+    if(answered[q.id]!==undefined){
+      const ok=selMC[q.id]===q.ans;
+      html+=`<div class="fb ${ok?"ok":"no"}"><strong>${ok?"✓ Correct!":"✗ Incorrect"}</strong> — ${q.exp}</div>`;
+    }
+  }
+
+  if(isCalc){
+    if(q.formula) html+=`<div class="formula-box">${q.formula}</div>`;
+    if(q.hint) html+=`<p class="hint">Hint: ${q.hint}</p>`;
+    html+=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
+      <input type="number" id="ci" step="any" placeholder="Answer" ${answered[q.id]!==undefined?`disabled value="${answered[q.id]}"`:''}> 
+      <span style="font-size:14px;color:var(--color-text-secondary);">${q.unit}</span>
+    </div>`;
+    if(answered[q.id]!==undefined){
+      const uv=parseFloat(answered[q.id]);
+      const ok=Math.abs(uv-q.ans)<=q.tol;
+      const close=!ok&&Math.abs(uv-q.ans)<=q.tol*4;
+      html+=`<div class="fb ${ok?"ok":close?"partial":"no'}"}">
+        <strong>${ok?"✓ Correct!":close?"Almost — check your working":"✗ Incorrect"}</strong><br>
+        Answer: ${q.ans} ${q.unit}<br>
+        <em>${q.ms}</em>
+      </div>`;
+    }
+  }
+
+  if(isWritten){
+    if(q.hint) html+=`<p class="hint">Hint: ${q.hint}</p>`;
+    html+=`<textarea id="wi" placeholder="Write your answer here..." ${answered[q.id]!==undefined?"disabled":""}>${answered[q.id]||""}</textarea>`;
+    if(answered[q.id]!==undefined){
+      html+=`<div class="fb partial">
+        <strong>Mark scheme:</strong><br>${q.ms}<br><br>
+        <strong>Key points:</strong> ${q.keyPoints.join(" · ")}
+      </div>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-top:10px;">Self-mark — how many points did you include?</p>
+      <div class="nav-row">
+        ${Array.from({length:4},(_,i)=>`<button class="btn ${scores[q.id]===i?"btn-p":""}" onclick="setSelf(${i})">${i}/3</button>`).join("")}
+      </div>`;
+    }
+  }
+
+  html+=`<div class="divider"></div>`;
+  const doneOk = answered[q.id]!==undefined && (isWritten ? scores[q.id]!==undefined : true);
+
+  if(answered[q.id]===undefined){
+    if(isCalc) html+=`<div class="nav-row"><button class="btn btn-p" onclick="doCalc()">Check answer</button></div>`;
+    else if(isWritten) html+=`<div class="nav-row"><button class="btn btn-p" onclick="doWritten()">Show mark scheme</button></div>`;
+  } else if(doneOk){
+    html+=`<div class="nav-row">
+      ${cur>0?`<button class="btn" onclick="go(${cur-1})">← Back</button>`:""}
+      <button class="btn btn-p" onclick="next()">${cur===Qs.length-1?"See results →":"Next →"}</button>
+    </div>`;
+  }
+
+  el.innerHTML=html;
+}
+
+function toggleKW(){showKW=!showKW;render();}
+
+function doMC(i){
+  const q=Qs[cur];
+  selMC[q.id]=i;
+  answered[q.id]=i;
+  scores[q.id]=i===q.ans?1:0;
+  render();
+}
+
+function doCalc(){
+  const q=Qs[cur];
+  const v=document.getElementById("ci").value;
+  if(!v) return;
+  answered[q.id]=v;
+  const uv=parseFloat(v);
+  const ok=Math.abs(uv-q.ans)<=q.tol;
+  const close=!ok&&Math.abs(uv-q.ans)<=q.tol*4;
+  scores[q.id]=ok?2:close?1:0;
+  render();
+}
+
+function doWritten(){
+  const q=Qs[cur];
+  const v=document.getElementById("wi").value;
+  answered[q.id]=v||"(no answer)";
+  render();
+}
+
+function setSelf(m){
+  scores[Qs[cur].id]=m;
+  render();
+}
+
+function next(){cur++;render();}
+function go(i){cur=i;render();}
+
+function renderResults(el){
+  const earned=earnedM();
+  const total=Qs.reduce((s,q)=>s+getMarks(q),0);
+  const pct=Math.round((earned/total)*100);
+  const {g,c}=grade(pct);
+
+  const topics={};
+  Qs.forEach(q=>{
+    if(!topics[q.topic]) topics[q.topic]={e:0,t:0};
+    topics[q.topic].e+=scores[q.id]||0;
+    topics[q.topic].t+=getMarks(q);
+  });
+
+  const tRows=Object.entries(topics).map(([t,{e,tl}])=>{
+    const total2=topics[t].t;
+    const p=Math.round((topics[t].e/total2)*100);
+    const dc=p>=70?"dg":p>=40?"da":"dr";
+    const st=p>=70?"Secure":"Needs work";
+    return `<div class="t-row"><span><span class="dot ${dc}"></span>${t}</span><span style="color:var(--color-text-secondary);">${topics[t].e}/${total2} — ${st}</span></div>`;
+  }).join("");
+
+  const weak=Object.entries(topics).filter(([_,{e,t2}])=>Math.round((topics[Object.keys(topics).find(k=>topics[k]===topics[_[0]])||_[0]].e/topics[_[0]].t)*100)<50).map(([t])=>t);
+
+  const kwHtml=`<div class="divider"></div>
+    <p class="section-label">Key word reference</p>
+    <div class="kw-grid">
+      ${KW.map(k=>`<div class="kw-card"><div class="kw-term">${k.term}</div><div class="kw-def">${k.def}</div></div>`).join("")}
+    </div>`;
+
+  el.innerHTML=`
+    <div class="score-card">
+      <p style="text-align:center;font-size:14px;color:var(--color-text-secondary);margin-bottom:4px;">Your estimated grade</p>
+      <div class="grade" style="color:${c};">${g}</div>
+      <p style="text-align:center;font-size:15px;color:var(--color-text-secondary);">${earned} / ${total} marks · ${pct}%</p>
+    </div>
+    <div class="divider"></div>
+    <p class="section-label">Topic breakdown</p>
+    ${tRows}
+    <div class="divider"></div>
+    ${earned<total*0.7?`<div style="background:#FAEEDA;border:0.5px solid #BA7517;border-radius:var(--border-radius-md);padding:12px 14px;font-size:13px;color:#412402;margin-bottom:12px;">
+      <strong>Focus revision on:</strong> gradient of d-t and v-t graphs, area under v-t graph, and the scalar vs vector distinction.
+    </div>`:""}
+    <div class="nav-row">
+      <button class="btn btn-p" onclick="restart()">Retake quiz</button>
+      <button class="btn" onclick="sendPrompt && sendPrompt('Explain how to read distance-time and velocity-time graphs for GCSE Physics, with worked examples')">Get more help ↗</button>
+    </div>
+    ${kwHtml}
+  `;
+}
+
+function restart(){cur=0;scores={};answered={};selMC={};showKW=false;render();}
+render();
+</script>
